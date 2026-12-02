@@ -82,7 +82,8 @@ export async function detectPhp(
       advice = "CVE-2026-115560 対策として php.ini で session.upload_progress.enabled=0 を設定し、次回の定期リリースで更新してください。";
       break;
     case "unknown":
-      status = "warn"; score = Math.round(weight / 2);
+      // バージョンが外部から分からないときは採点に含めない (オーナーモードで確定判定する)
+      status = "unknown"; score = 0;
       advice = "ホスティング会社の対応状況を確認し、オーナーモードで php -v の結果を貼り付けて確定判定してください。";
       break;
     case "vulnerable":

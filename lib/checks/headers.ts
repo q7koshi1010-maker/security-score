@@ -17,7 +17,10 @@ export function checkHeaders(h: Headers, isHttps: boolean): CheckResult[] {
   }
 
   const csp = h.get("content-security-policy");
-  if (!csp) {
+  const cspRo = h.get("content-security-policy-report-only");
+  if (!csp && cspRo) {
+    r.push(mk("csp", "Content-Security-Policy", "warn", 4, 8, "Content-Security-Policy-Report-Only (試験運用モード) で導入されています。違反は報告されますが、まだブロックはしません。", "違反報告を確認したうえで、Content-Security-Policy (本番) へ切り替えてください。", cspRo.slice(0, 300)));
+  } else if (!csp) {
     r.push(mk("csp", "Content-Security-Policy", "fail", 0, 8, "ヘッダーがありません。XSS の影響を軽減できません。", "まずは Content-Security-Policy-Report-Only で導入し、段階的に強化してください。"));
   } else {
     const weak = /unsafe-inline|unsafe-eval|\*\s*;/.test(csp) || !/default-src|script-src/.test(csp);
